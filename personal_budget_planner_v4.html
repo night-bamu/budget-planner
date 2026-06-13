@@ -1,0 +1,572 @@
+<style>
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.section-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;text-align:center}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin:0 0 3px}
+.metric-value{font-size:20px;font-weight:500;margin:0}
+
+.slider-row{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.slider-label{font-size:12px;color:var(--color-text-primary);min-width:76px;display:flex;align-items:center;gap:4px;flex-shrink:0}
+.slider-row input[type=range]{flex:1;min-width:0}
+.num-input{
+  width:52px;flex-shrink:0;
+  font-size:12px;font-weight:500;
+  color:var(--color-text-primary);
+  background:var(--color-background-secondary);
+  border:1px solid var(--color-border-tertiary);
+  border-radius:5px;
+  padding:2px 4px;
+  text-align:right;
+  -moz-appearance:textfield;
+}
+.num-input::-webkit-outer-spin-button,
+.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num-input:focus{outline:1px solid #378ADD;border-color:#378ADD}
+.num-unit{font-size:11px;color:var(--color-text-secondary);flex-shrink:0}
+
+.status-bar{height:6px;border-radius:3px;background:var(--color-background-secondary);overflow:hidden;margin:8px 0 3px}
+.status-fill{height:100%;border-radius:3px;transition:width .3s}
+.checklist-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.checklist-item:last-child{border-bottom:none}
+.check-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:11px}
+.check-icon.done{background:#EAF3DE;color:#3B6D11}
+.check-icon.warn{background:#FAEEDA;color:#854F0B}
+.check-icon.bad{background:#FCEBEB;color:#A32D2D}
+.tip-box{background:var(--color-background-secondary);border-left:3px solid #1D9E75;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:9px 12px;font-size:12px;color:var(--color-text-secondary);margin-top:10px;line-height:1.6}
+
+.savings-section{border-top:1px solid var(--color-border-tertiary);margin-top:20px;padding-top:16px}
+.savings-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.savings-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;background:#EAF3DE;color:#3B6D11}
+.savings-badge.warn{background:#FAEEDA;color:#854F0B}
+.savings-badge.bad{background:#FCEBEB;color:#A32D2D}
+.savings-stack{height:8px;border-radius:4px;background:var(--color-background-secondary);overflow:hidden;display:flex;gap:1px;margin:10px 0 4px}
+.savings-stack-seg{height:100%;transition:width .3s}
+.savings-legend{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:6px;font-size:11px;color:var(--color-text-secondary)}
+.unallocated-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px}
+.unallocated-label{color:var(--color-text-secondary)}
+.unallocated-val{font-weight:600}
+.unallocated-val.ok{color:#1D9E75}
+.unallocated-val.warn{color:#EF9F27}
+.unallocated-val.bad{color:#E24B4A}
+
+/* 연간 한도 인포 카드 */
+.annual-card{
+  background:var(--color-background-secondary);
+  border-radius:var(--border-radius-md);
+  padding:8px 10px;
+  border-left:3px solid #ccc;
+}
+.annual-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.annual-card-title{font-size:12px;font-weight:600;color:var(--color-text-primary)}
+.annual-card-tag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px}
+.annual-bar-wrap{height:5px;border-radius:3px;background:var(--color-border-tertiary);overflow:hidden;margin:4px 0}
+.annual-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.annual-rows{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:4px}
+.annual-row{display:flex;justify-content:space-between;font-size:10px}
+.annual-row-label{color:var(--color-text-secondary)}
+.annual-row-val{font-weight:600;color:var(--color-text-primary)}
+.annual-note{font-size:10px;color:var(--color-text-secondary);margin-top:4px;line-height:1.5}
+
+
+.sav-label-text{
+  font-size:12px;color:var(--color-text-primary);
+  border:none;background:transparent;
+  padding:1px 3px;border-radius:4px;
+  min-width:0;width:72px;
+  cursor:text;
+  transition:background .15s,outline .15s;
+}
+.sav-label-text:hover{background:var(--color-background-secondary);}
+.sav-label-text:focus{
+  outline:1px solid #378ADD;
+  background:var(--color-background-secondary);
+  cursor:text;
+}
+
+.income-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.income-num{
+  width:68px;flex-shrink:0;
+  font-size:14px;font-weight:600;
+  color:var(--color-text-primary);
+  background:var(--color-background-secondary);
+  border:1px solid var(--color-border-tertiary);
+  border-radius:6px;
+  padding:4px 6px;
+  text-align:right;
+  -moz-appearance:textfield;
+}
+.income-num::-webkit-outer-spin-button,
+.income-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.income-num:focus{outline:1px solid #378ADD;border-color:#378ADD}
+</style>
+
+<h2 class="sr-only">월 개인 예산 계획 도구</h2>
+
+<div style="padding:1rem 0">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;align-items:center">
+    <div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px">
+        <p style="font-size:12px;color:var(--color-text-secondary);margin:0">월 세후 소득</p>
+        <span style="font-size:10px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:4px;padding:1px 6px">슬라이더 5만원 단위 · 직접입력 가능</span>
+      </div>
+      <div class="income-row">
+        <input type="range" id="income" min="200" max="500" step="5" value="380" style="flex:1;min-width:0">
+        <input type="number" id="income-num" min="200" max="500" step="5" value="380" class="income-num">
+        <span class="num-unit">만원</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-top:1px"><span>200만원</span><span>500만원</span></div>
+    </div>
+    <div class="metric-card">
+      <p class="metric-label">월 소득</p>
+      <p class="metric-value" style="color:#378ADD" id="income-display">380만원</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+    <div class="metric-card"><p class="metric-label">총 지출</p><p class="metric-value" style="color:#E24B4A" id="total-expense">-</p></div>
+    <div class="metric-card"><p class="metric-label">저축 가능액</p><p class="metric-value" style="color:#1D9E75" id="savings-amount">-</p></div>
+    <div class="metric-card"><p class="metric-label">저축률</p><p class="metric-value" style="color:#378ADD" id="savings-rate">-</p></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">
+        <p class="section-title" style="margin:0">지출 카테고리</p>
+        <span style="font-size:10px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:4px;padding:1px 6px">슬라이더 0.5만원 단위 · 직접입력 가능</span>
+      </div>
+      <div id="sliders-area"></div>
+      <div class="status-bar"><div class="status-fill" id="budget-bar" style="background:#1D9E75;width:0%"></div></div>
+      <p id="budget-status" style="font-size:11px;color:var(--color-text-secondary);margin:0"></p>
+
+      <div class="savings-section">
+        <div class="savings-header">
+          <p class="section-title" style="margin:0">저축 배분</p>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:10px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:4px;padding:1px 6px">슬라이더 0.5만원 단위 · 직접입력 가능</span>
+            <span class="savings-badge" id="sav-badge">배분 중...</span>
+          </div>
+        </div>
+        <div class="savings-stack" id="sav-stack"></div>
+        <div class="savings-legend" id="sav-legend"></div>
+        <div id="sav-sliders-area" style="margin-top:12px"></div>
+        <div class="unallocated-box">
+          <span class="unallocated-label">💰 미배분 잔액</span>
+          <span class="unallocated-val" id="unallocated-val">-</span>
+        </div>
+
+        <!-- 저축 분포 차트 -->
+        <div style="margin-top:16px">
+          <p class="section-title">저축 분포</p>
+          <div style="position:relative;width:100%;height:200px">
+            <canvas id="savPieChart" role="img" aria-label="저축 카테고리별 도넛 차트"></canvas>
+          </div>
+          <div id="sav-chart-legend" style="display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:11px;color:var(--color-text-secondary)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="section-title">지출 분포</p>
+      <div style="position:relative;width:100%;height:200px">
+        <canvas id="pieChart" role="img" aria-label="지출 카테고리별 도넛 차트"></canvas>
+      </div>
+      <div id="chart-legend" style="display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:11px;color:var(--color-text-secondary)"></div>
+      <div style="margin-top:16px">
+        <p class="section-title">저축 목표 체크리스트</p>
+        <div id="checklist"></div>
+        <div class="tip-box" id="tip-box"></div>
+      </div>
+
+      <!-- 연간 한도 인포 패널 -->
+      <div id="annual-info" style="margin-top:14px;display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// 슬라이더 공통 max — 모든 항목이 동일한 스케일을 가짐
+const SLIDER_MAX = 200;
+
+const CATS = [
+  {id:'family',  label:'가족',     icon:'ti-users',           numMax:150, def:30},
+  {id:'insure',  label:'보험',     icon:'ti-shield',          numMax:150, def:20},
+  {id:'food',    label:'식비',     icon:'ti-tools-kitchen-2', numMax:200, def:50},
+  {id:'trans',   label:'교통비',   icon:'ti-bus',             numMax:100, def:20},
+  {id:'comm',    label:'통신비',   icon:'ti-device-mobile',   numMax:50,  def:10},
+  {id:'culture', label:'문화생활', icon:'ti-mood-smile',      numMax:100, def:20},
+  {id:'cloth',   label:'의류',     icon:'ti-shirt',           numMax:100, def:15},
+  {id:'beauty',  label:'미용',     icon:'ti-scissors',        numMax:80,  def:10},
+  {id:'health',  label:'의료/건강',icon:'ti-heart',           numMax:100, def:10},
+  {id:'daily',   label:'생필품',   icon:'ti-shopping-cart',   numMax:100, def:15},
+  {id:'event',   label:'경조사',   icon:'ti-gift',            numMax:100, def:10},
+  {id:'travel',  label:'여행',     icon:'ti-plane',           numMax:150, def:10},
+  {id:'etc',     label:'기타',     icon:'ti-dots',            numMax:100, def:10},
+];
+
+const SAV_CATS = [
+  {id:'deposit', label:'예금/적금', icon:'ti-piggy-bank',    color:'#1D9E75', numMax:200, def:30},
+  {id:'isa',     label:'ISA',       icon:'ti-chart-bar',     color:'#378ADD', numMax:200, def:20},
+  {id:'pension', label:'개인연금',  icon:'ti-building-bank', color:'#7F77DD', numMax:200, def:10},
+  {id:'irp',     label:'IRP',       icon:'ti-report-money',  color:'#EF9F27', numMax:200, def:10},
+  {id:'savetc',  label:'기타저축',  icon:'ti-wallet',        color:'#5DCAA5', numMax:200, def:0},
+];
+
+const COLORS = [
+  '#378ADD','#1D9E75','#EF9F27','#D4537E','#7F77DD',
+  '#D85A30','#639922','#5DCAA5','#E24B4A','#888780',
+  '#BA7517','#AFA9EC','#9FE1CB'
+];
+
+function makeRow(containerId, id, label, icon, color, numMax, def) {
+  const area = document.getElementById(containerId);
+  const row = document.createElement('div');
+  row.className = 'slider-row';
+  const labelStyle = color ? ' style="min-width:80px"' : '';
+  const iconColor = color || COLORS[0];
+  const accentStyle = color ? `;accent-color:${color}` : '';
+  row.innerHTML = `
+    <span class="slider-label"${labelStyle}><i class="ti ${icon}" aria-hidden="true" style="font-size:13px;color:${iconColor}"></i>${label}</span>
+    <input type="range"  id="r-${id}" min="0" max="${SLIDER_MAX}" step="0.5" value="${def}" style="flex:1;min-width:0${accentStyle}">
+    <input type="number" id="n-${id}" min="0" max="${numMax}"      step="0.5" value="${def}" class="num-input">
+    <span class="num-unit">만</span>
+  `;
+  area.appendChild(row);
+
+  const rangeEl = document.getElementById('r-'+id);
+  const numEl   = document.getElementById('n-'+id);
+
+  rangeEl.addEventListener('input', ()=>{
+    numEl.value = rangeEl.value;
+    update();
+  });
+  numEl.addEventListener('input', ()=>{
+    let v = parseFloat(numEl.value);
+    if(isNaN(v)) return;
+    v = Math.min(Math.max(v, 0), numMax);
+    // 슬라이더는 SLIDER_MAX 초과 시 끝에 고정
+    rangeEl.value = Math.min(v, SLIDER_MAX);
+    update();
+  });
+  numEl.addEventListener('blur', ()=>{
+    let v = parseFloat(numEl.value);
+    if(isNaN(v)) v = 0;
+    v = Math.min(Math.max(v, 0), numMax);
+    numEl.value = v;
+    rangeEl.value = Math.min(v, SLIDER_MAX);
+    update();
+  });
+}
+
+// 지출 슬라이더 생성
+CATS.forEach((c,i)=>{
+  makeRow('sliders-area', 's-'+c.id, c.label, c.icon, null, c.numMax, c.def);
+  // 아이콘 색 교체 (makeRow 내부에서 color=null이면 COLORS[0] 사용하므로 직접 패치)
+  document.querySelector(`#r-s-${c.id}`).previousElementSibling.querySelector('i').style.color = COLORS[i];
+});
+
+// 저축 슬라이더 생성 (이름 편집 가능)
+SAV_CATS.forEach(c=>{
+  const area = document.getElementById('sav-sliders-area');
+  const row = document.createElement('div');
+  row.className = 'slider-row';
+  row.innerHTML = `
+    <span style="display:flex;align-items:center;gap:4px;min-width:90px;flex-shrink:0">
+      <i class="ti ${c.icon}" aria-hidden="true" style="font-size:13px;color:${c.color};flex-shrink:0"></i>
+      <input type="text" id="lbl-${c.id}" value="${c.label}" class="sav-label-text" maxlength="10" title="클릭하여 이름 변경">
+    </span>
+    <input type="range"  id="r-ss-${c.id}" min="0" max="${SLIDER_MAX}" step="0.5" value="${c.def}" style="flex:1;min-width:0;accent-color:${c.color}">
+    <input type="number" id="n-ss-${c.id}" min="0" max="${c.numMax}"      step="0.5" value="${c.def}" class="num-input">
+    <span class="num-unit">만</span>
+  `;
+  area.appendChild(row);
+
+  const rangeEl = document.getElementById('r-ss-'+c.id);
+  const numEl   = document.getElementById('n-ss-'+c.id);
+
+  rangeEl.addEventListener('input', ()=>{ numEl.value = rangeEl.value; update(); });
+  numEl.addEventListener('input', ()=>{
+    let v = parseFloat(numEl.value);
+    if(isNaN(v)) return;
+    v = Math.min(Math.max(v, 0), c.numMax);
+    rangeEl.value = Math.min(v, SLIDER_MAX);
+    update();
+  });
+  numEl.addEventListener('blur', ()=>{
+    let v = parseFloat(numEl.value);
+    if(isNaN(v)) v = 0;
+    v = Math.min(Math.max(v, 0), c.numMax);
+    numEl.value = v;
+    rangeEl.value = Math.min(v, SLIDER_MAX);
+    update();
+  });
+  // 이름 변경 시 범례 즉시 갱신
+  document.getElementById('lbl-'+c.id).addEventListener('input', ()=>updateSavings(getIncome() - getVals().reduce((a,b)=>a+b,0)));
+});
+
+// 소득 슬라이더 ↔ 숫자
+const incRange = document.getElementById('income');
+const incNum   = document.getElementById('income-num');
+incRange.addEventListener('input', ()=>{ incNum.value = incRange.value; update(); });
+incNum.addEventListener('input', ()=>{
+  let v = parseInt(incNum.value);
+  if(isNaN(v)) return;
+  v = Math.min(Math.max(v, 200), 500);
+  incRange.value = v;
+  update();
+});
+incNum.addEventListener('blur', ()=>{
+  let v = parseInt(incNum.value);
+  if(isNaN(v)) v = 200;
+  v = Math.min(Math.max(v, 200), 500);
+  incNum.value = v;
+  incRange.value = v;
+  update();
+});
+
+let pieChart = null;
+let savPieChart = null;
+function fmt(n){return (Math.round(n*10)/10)+'만원';}
+function fmtPct(n){return Math.round(n)+'%';}
+function getVal(id){return parseFloat(document.getElementById('n-'+id).value)||0;}
+function getVals(){return CATS.map(c=>getVal('s-'+c.id));}
+function getSavVals(){return SAV_CATS.map(c=>parseFloat(document.getElementById('n-ss-'+c.id).value)||0);}
+function getSavLabel(c){const el=document.getElementById('lbl-'+c.id); return el?el.value.trim()||c.label:c.label;}
+function getIncome(){return parseInt(incRange.value);}
+
+function update(){
+  const inc = getIncome();
+  document.getElementById('income-display').textContent = inc+'만원';
+
+  const v = getVals();
+  const total = v.reduce((a,b)=>a+b,0);
+  const sav = inc - total;
+  const rate = sav/inc*100;
+
+  document.getElementById('total-expense').textContent = fmt(Math.round(total*10)/10);
+  document.getElementById('savings-amount').textContent = fmt(Math.round(sav*10)/10);
+  document.getElementById('savings-rate').textContent = fmtPct(rate);
+
+  const pct = Math.min(Math.round(total/inc*100),100);
+  const bar = document.getElementById('budget-bar');
+  bar.style.width = pct+'%';
+  bar.style.background = pct>90?'#E24B4A':pct>75?'#EF9F27':'#1D9E75';
+  document.getElementById('budget-status').textContent = '소득 대비 지출 '+pct+'% 사용 중';
+
+  updateChart(v);
+  updateChecklist(sav, rate, inc, v);
+  updateSavings(sav);
+}
+
+function updateSavings(availSav){
+  const sv = getSavVals();
+  const totalSav = sv.reduce((a,b)=>a+b,0);
+  const unalloc = availSav - totalSav;
+
+  const maxBar = Math.max(availSav, totalSav, 1);
+  document.getElementById('sav-stack').innerHTML = SAV_CATS.map((c,i)=>{
+    const w = Math.max(0, sv[i]/maxBar*100);
+    return `<div class="savings-stack-seg" style="width:${w}%;background:${c.color};min-width:${sv[i]>0?2:0}px"></div>`;
+  }).join('');
+
+  document.getElementById('sav-legend').innerHTML = SAV_CATS.map((c,i)=>
+    `<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:${c.color};display:inline-block;flex-shrink:0"></span>${getSavLabel(c)} ${fmt(sv[i])}</span>`
+  ).join('');
+
+  const badge = document.getElementById('sav-badge');
+  if(availSav<=0){
+    badge.textContent='저축 여력 없음'; badge.className='savings-badge bad';
+  } else if(unalloc<-0.05){
+    badge.textContent=`초과 ${fmt(Math.abs(unalloc))}`; badge.className='savings-badge bad';
+  } else if(Math.abs(unalloc)<0.05){
+    badge.textContent='완전 배분 ✓'; badge.className='savings-badge';
+  } else {
+    const allocPct=Math.round(totalSav/Math.max(availSav,1)*100);
+    badge.textContent=`${allocPct}% 배분됨`;
+    badge.className=allocPct>=80?'savings-badge':'savings-badge warn';
+  }
+
+  const uEl=document.getElementById('unallocated-val');
+  uEl.textContent=fmt(Math.round(unalloc*10)/10);
+  uEl.className='unallocated-val '+(unalloc<-0.05?'bad':Math.abs(unalloc)<0.05?'ok':unalloc<availSav*0.2?'ok':'warn');
+
+  updateSavChart(sv);
+  // SAV_CATS 인덱스: 0=deposit, 1=isa, 2=pension, 3=irp, 4=savetc
+  const isaMonthly     = sv[1];
+  const pensionMonthly = sv[2];
+  const irpMonthly     = sv[3];
+
+  const ANNUAL_INFO = [
+    {
+      id:'isa',
+      color:'#378ADD',
+      label: getSavLabel(SAV_CATS[1]),
+      monthly: isaMonthly,
+      annualLimit: 2000,          // 일반형 연 한도
+      taxBenefit: null,
+      note: '일반형 연 2,000만원 · 서민형 연 4,000만원 / 3년 의무 유지 후 비과세',
+      extraRows:[
+        {label:'이자·배당 비과세', val:'200만원 (일반) / 400만원 (서민)'},
+      ]
+    },
+    {
+      id:'pension',
+      color:'#7F77DD',
+      label: getSavLabel(SAV_CATS[2]),
+      monthly: pensionMonthly,
+      annualLimit: 600,           // 세액공제 한도
+      totalLimit: 1800,           // 실납입 가능 한도
+      taxBenefit: true,
+      note: '연 600만원까지 세액공제 (총급여 5,500만원 이하 16.5%, 초과 13.2%)',
+      extraRows:[
+        {label:'IRP 합산 공제 한도', val:'연 900만원'},
+      ]
+    },
+    {
+      id:'irp',
+      color:'#EF9F27',
+      label: getSavLabel(SAV_CATS[3]),
+      monthly: irpMonthly,
+      annualLimit: 900,           // IRP 단독 세액공제 한도
+      totalLimit: 1800,
+      taxBenefit: true,
+      note: '연 900만원까지 세액공제 (개인연금 합산 / 16.5% or 13.2%)',
+      extraRows:[
+        {label:'개인연금 합산 공제 한도', val:'연 900만원'},
+      ]
+    },
+  ];
+
+  document.getElementById('annual-info').innerHTML = ANNUAL_INFO.map(info=>{
+    const annual    = Math.round(info.monthly * 12 * 10) / 10;
+    const limit     = info.annualLimit;
+    const pct       = Math.min(Math.round(annual / limit * 100), 100);
+    const remaining = Math.max(limit - annual, 0);
+    const over      = annual > limit;
+
+    const barColor  = over ? '#E24B4A' : pct >= 80 ? '#EF9F27' : info.color;
+    const tagText   = over ? '한도 초과' : pct >= 100 ? '한도 충족 ✓' : `${pct}% 채움`;
+    const tagBg     = over ? '#FCEBEB' : pct >= 100 ? '#EAF3DE' : '#F0F0F0';
+    const tagColor  = over ? '#A32D2D' : pct >= 100 ? '#3B6D11' : '#555';
+
+    // 세액공제 예상액
+    let taxRow = '';
+    if(info.taxBenefit){
+      const deductBase = Math.min(annual, limit);
+      const taxHigh = Math.round(deductBase * 0.132 * 10) / 10;
+      const taxLow  = Math.round(deductBase * 0.165 * 10) / 10;
+      taxRow = `<div class="annual-row"><span class="annual-row-label">세액공제 예상</span><span class="annual-row-val" style="color:${info.color}">${fmt(taxHigh)} ~ ${fmt(taxLow)}</span></div>`;
+    }
+
+    return `
+    <div class="annual-card" style="border-left-color:${info.color}">
+      <div class="annual-card-head">
+        <span class="annual-card-title">${info.label} · 연간 현황</span>
+        <span class="annual-card-tag" style="background:${tagBg};color:${tagColor}">${tagText}</span>
+      </div>
+      <div class="annual-bar-wrap"><div class="annual-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+      <div class="annual-rows">
+        <div class="annual-row"><span class="annual-row-label">월 납입</span><span class="annual-row-val">${fmt(info.monthly)}</span></div>
+        <div class="annual-row"><span class="annual-row-label">연 환산</span><span class="annual-row-val">${fmt(annual)}</span></div>
+        <div class="annual-row"><span class="annual-row-label">공제 기준 한도</span><span class="annual-row-val">${fmt(limit)}</span></div>
+        <div class="annual-row"><span class="annual-row-label">${over?'한도 초과':'잔여 한도'}</span><span class="annual-row-val" style="color:${over?'#E24B4A':'inherit'}">${over? '+'+fmt(annual-limit) : fmt(remaining)}</span></div>
+        ${taxRow}
+        ${info.extraRows.map(r=>`<div class="annual-row"><span class="annual-row-label">${r.label}</span><span class="annual-row-val">${r.val}</span></div>`).join('')}
+      </div>
+      <p class="annual-note">${info.note}</p>
+    </div>`;
+  }).join('');
+}
+
+function updateSavChart(sv){
+  const ctx = document.getElementById('savPieChart').getContext('2d');
+  if(savPieChart) savPieChart.destroy();
+  const totalSav = sv.reduce((a,b)=>a+b,0);
+  const labels = SAV_CATS.map(c=>getSavLabel(c));
+  const colors = SAV_CATS.map(c=>c.color);
+  savPieChart = new Chart(ctx,{
+    type:'doughnut',
+    data:{labels, datasets:[{data:sv, backgroundColor:colors, borderWidth:0, hoverOffset:4}]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{
+          label: ctx => {
+            const val = ctx.raw;
+            const pct = totalSav > 0 ? Math.round(val / totalSav * 100) : 0;
+            return ` ${ctx.label}: ${fmt(val)} (${pct}%)`;
+          }
+        }}
+      },
+      cutout:'58%'
+    }
+  });
+  document.getElementById('sav-chart-legend').innerHTML = SAV_CATS.map((c,i)=>
+    `<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:${c.color};display:inline-block;flex-shrink:0"></span>${getSavLabel(c)}</span>`
+  ).join('');
+}
+
+function updateChart(v){
+  const ctx=document.getElementById('pieChart').getContext('2d');
+  if(pieChart) pieChart.destroy();
+  const total = v.reduce((a,b)=>a+b,0);
+  pieChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:CATS.map(c=>c.label),datasets:[{data:v,backgroundColor:COLORS,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{
+      label: ctx => {
+        const val = ctx.raw;
+        const pct = total > 0 ? Math.round(val / total * 100) : 0;
+        return ` ${ctx.label}: ${fmt(val)} (${pct}%)`;
+      }
+    }}},cutout:'58%'}
+  });
+  document.getElementById('chart-legend').innerHTML=CATS.map((c,i)=>
+    `<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:${COLORS[i]};display:inline-block;flex-shrink:0"></span>${c.label}</span>`
+  ).join('');
+}
+
+function updateChecklist(sav,rate,inc,v){
+  const sv=getSavVals();
+  const totalSavAlloc=sv.reduce((a,b)=>a+b,0);
+  const foodPct=v[2]/inc*100;
+  const leisurePct=(v[5]+v[6]+v[7])/inc*100;
+  const rateOk=rate>=20, emOk=sav>=inc*0.1, foodOk=foodPct<=15, leisureOk=leisurePct<=20;
+  const fullyAllocOk=sav>0&&totalSavAlloc>=sav-0.05;
+  const fullyAllocWarn=sav>0&&totalSavAlloc>0&&totalSavAlloc<sav-0.05;
+
+  const items=[
+    {ok:rateOk,warn:rate>0&&rate<20,label:'저축률 20% 이상 <span style="font-size:10px;font-weight:400;color:var(--color-text-secondary)">(소득 대비)</span>',
+     detail:rateOk?`현재 ${fmtPct(rate)} — 훌륭해요!`:`현재 ${fmtPct(rate)} — 목표까지 ${fmtPct(20-rate)} 남았어요`},
+    {ok:emOk,warn:sav>0&&sav<inc*0.1,label:'월 저축 가능 10% 이상 <span style="font-size:10px;font-weight:400;color:var(--color-text-secondary)">(소득 대비)</span>',
+     detail:emOk?`월 ${fmt(Math.round(sav))} 저축 가능`:`현재 ${fmt(Math.max(0,Math.round(sav)))} — 지출을 줄여보세요`},
+    {ok:foodOk,warn:foodPct>15&&foodPct<=20,label:'식비 15% 이내 <span style="font-size:10px;font-weight:400;color:var(--color-text-secondary)">(소득 대비)</span>',
+     detail:foodOk?`식비 비중 ${fmtPct(foodPct)} — 양호해요`:`식비 비중 ${fmtPct(foodPct)} — 조정 여지 있어요`},
+    {ok:leisureOk,warn:leisurePct>20&&leisurePct<=25,label:'문화+의류+미용 20% 이내 <span style="font-size:10px;font-weight:400;color:var(--color-text-secondary)">(소득 대비)</span>',
+     detail:leisureOk?`여가성 지출 ${fmtPct(leisurePct)}`:`현재 ${fmtPct(leisurePct)} — 소비 패턴 점검`},
+    {ok:fullyAllocOk,warn:fullyAllocWarn,label:'저축액 전액 배분 완료',
+     detail:fullyAllocOk?`${fmt(Math.round(totalSavAlloc))} 전액 배분됨`
+       :sav<=0?'저축 여력 확보 후 배분해보세요'
+       :`${fmt(Math.round(sav-totalSavAlloc))} 미배분 — 조정해보세요`},
+  ];
+
+  document.getElementById('checklist').innerHTML=items.map(it=>{
+    const cls=it.ok?'done':it.warn?'warn':'bad', icon=it.ok?'✓':it.warn?'!':'✗';
+    return `<div class="checklist-item"><div class="check-icon ${cls}">${icon}</div><div>
+      <p style="font-size:12px;font-weight:500;margin:0 0 1px">${it.label}</p>
+      <p style="font-size:11px;color:var(--color-text-secondary);margin:0">${it.detail}</p>
+    </div></div>`;
+  }).join('');
+
+  let tip='';
+  if(sav<0) tip='지출이 소득을 초과했어요. 문화생활·의류·미용·기타 슬라이더부터 줄여 균형을 맞춰보세요.';
+  else if(rate>=30) tip='저축률 30%+ 달성! ISA(연 2,000만원 한도)와 IRP·개인연금(연 700만원 세액공제)을 먼저 채운 뒤 예금·적금으로 나머지를 굴려보세요.';
+  else if(rate>=20) tip='저축률 20% 이상, 좋은 시작이에요. IRP·개인연금으로 세액공제 혜택을 챙기면서 비상금 500~1,000만원을 병행 적립해보세요.';
+  else tip='저축률을 높이려면 변동 지출(문화생활·의류·미용)을 조금씩 줄여보세요. 숫자 직접 입력으로 빠르게 시뮬레이션해보세요.';
+  document.getElementById('tip-box').textContent=tip;
+}
+
+update();
+</script>
